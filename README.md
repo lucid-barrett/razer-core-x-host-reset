@@ -4,7 +4,9 @@ Debian package that keeps a Razer Core X Chroma PCIe tunnel up when an NVIDIA RT
 
 ## The problem
 
-When the Thunderbolt driver loads, Linux resets the host USB4 router. That reset drops the Core X tunnel. The RTX leaves the bus. Waiting for the reset to finish before loading NVIDIA still lets the drop happen. This package removes the reset.
+`thunderbolt.host_reset` defaults to `Y`. When the Thunderbolt driver loads, it resets the host USB4 router so the router starts from a known state. That reset tears down the PCIe tunnels. The Razer Core X Chroma tunnel drops, and the NVIDIA RTX at the far end leaves the bus. If the NVIDIA driver is already bound, the card is reported as gone: Xid 79, "GPU has fallen off the bus".
+
+Loading NVIDIA later does not remove the drop. The tunnel still goes down, then comes back. Setting `thunderbolt.host_reset` to `0` stops the reset, so the Core X tunnel stays up while the driver loads.
 
 ## The setting
 
