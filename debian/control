@@ -1,0 +1,14 @@
+Source: razer-core-x-host-reset
+Section: misc
+Priority: optional
+Maintainer: lucid-barrett <lucid-barrett@users.noreply.github.com>
+Build-Depends: debhelper-compat (= 13)
+Standards-Version: 4.7.0
+Rules-Requires-Root: no
+
+Package: razer-core-x-host-reset
+Architecture: all
+Depends: ${misc:Depends}
+Description: Keep a Razer Core X Chroma RTX tunnel up
+ Disables the USB4 host reset. That reset drops the Core X PCIe
+ tunnel when the Thunderbolt driver binds an NVIDIA RTX card.

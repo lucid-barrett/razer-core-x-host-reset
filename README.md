@@ -1,29 +1,34 @@
-# thinkpad-egpu
+# razer-core-x-host-reset
 
-Boot setting for a ThinkPad X1 docked to a Razer Core X Chroma with an RTX 5070.
+Debian package that keeps a Razer Core X Chroma PCIe tunnel up when an NVIDIA RTX card is attached.
 
 ## The problem
 
-When the Thunderbolt driver loads, Linux resets the host USB4 router. That reset drops the Core X PCIe tunnel. The graphics card leaves the bus. Waiting for the reset to finish before loading NVIDIA still lets the drop happen. This repository removes it.
+When the Thunderbolt driver loads, Linux resets the host USB4 router. That reset drops the Core X tunnel. The RTX leaves the bus. Waiting for the reset to finish before loading NVIDIA still lets the drop happen. This package removes the reset.
 
 ## The setting
 
-`thunderbolt.host_reset=0` disables that reset. Two files carry the same value, one for the kernel command line and one for the module:
+`thunderbolt.host_reset=0` disables that reset. The package installs it in two places:
 
-- `etc/cmdline.d/thunderbolt-host-reset.conf`
-- `etc/modprobe.d/thunderbolt-host-reset.conf`
+- `/etc/modprobe.d/thunderbolt-host-reset.conf` for the `thunderbolt` module
+- `/etc/kernel/cmdline.d/thunderbolt-host-reset.conf` for the kernel command line used by kernel-install
 
-## Install
+The running kernel keeps the previous value until the next boot. After that, `/sys/module/thunderbolt/parameters/host_reset` is `N`, and the journal no longer shows the tunnel Link Down before the card appears.
 
-Copy the files to the same paths under `/etc`, then publish the boot image. On Omarchy:
+## Build and install
 
 ```bash
-sudo install -D -m 644 etc/cmdline.d/thunderbolt-host-reset.conf /etc/cmdline.d/thunderbolt-host-reset.conf
-sudo install -D -m 644 etc/modprobe.d/thunderbolt-host-reset.conf /etc/modprobe.d/thunderbolt-host-reset.conf
-omarchy-boot-cmdline set thunderbolt-host-reset thunderbolt.host_reset=0
-omarchy-boot-rebuild
+sudo apt install debhelper
+dpkg-buildpackage -us -uc -b
+sudo apt install ../razer-core-x-host-reset_0.1_all.deb
 ```
 
-The running kernel keeps the previous value. `/sys/module/thunderbolt/parameters/host_reset` becomes `N` on the next boot. The journal should no longer show the Thunderbolt port Link Down before the card appears.
+Reboot. On a GRUB system, `/etc/kernel/cmdline.d` is not enough. Add `thunderbolt.host_reset=0` to `GRUB_CMDLINE_LINUX_DEFAULT` in `/etc/default/grub`, run `sudo update-grub`, then reboot.
 
-To undo it, remove both files, remove the `thunderbolt-host-reset` command-line group, rebuild the image, and reboot.
+## Remove
+
+```bash
+sudo apt remove razer-core-x-host-reset
+```
+
+On GRUB, take the parameter back out of `/etc/default/grub`, run `sudo update-grub`, and reboot.

@@ -1,0 +1,2 @@
+etc/modprobe.d/thunderbolt-host-reset.conf etc/modprobe.d
+etc/kernel/cmdline.d/thunderbolt-host-reset.conf etc/kernel/cmdline.d
